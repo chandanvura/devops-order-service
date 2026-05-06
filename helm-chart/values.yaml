@@ -1,0 +1,23 @@
+replicaCount: 2
+
+image:
+  repository: chandanvura/devops-order-service
+  tag: "v1"
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 3002
+  targetPort: 3002
+
+resources:
+  requests:
+    memory: "64Mi"
+    cpu: "250m"
+  limits:
+    memory: "128Mi"
+    cpu: "500m"
+
+app:
+  name: order-service
+  port: 3002
