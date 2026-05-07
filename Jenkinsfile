@@ -15,17 +15,17 @@ pipeline {
             }
         }
 
-        stage('Trivy Image Scan') {
-            steps {
-                echo 'Scanning image...'
-                bat 'C:\\Windows\\System32\\trivy.exe image --exit-code 0 --severity HIGH,CRITICAL --format table chandanvura/devops-order-service:v1 || exit 0'
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
                 echo 'Building order service image...'
                 bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                echo 'Scanning order service image...'
+                bat 'C:\\Windows\\System32\\trivy.exe image --exit-code 0 --severity LOW,MEDIUM,HIGH,CRITICAL --format table %IMAGE_NAME%:%IMAGE_TAG%'
             }
         }
 
@@ -48,7 +48,10 @@ pipeline {
     }
 
     post {
-        success { echo 'Order Service deployed!' }
+        always {
+            bat 'C:\\Windows\\System32\\trivy.exe image --exit-code 0 --severity HIGH,CRITICAL --format json --output trivy-report.json %IMAGE_NAME%:%IMAGE_TAG% || exit 0'
+        }
+        success { echo 'Order Service deployed successfully!' }
         failure { echo 'Order Service pipeline failed!' }
     }
 }
